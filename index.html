@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden; /* Prevent scrolling when button moves */
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: #d63384;
+            font-size: 3.5rem;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        p {
+            font-size: 1.2rem;
+            color: #555;
+            margin-bottom: 40px;
+        }
+
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            position: relative; /* For button positioning context if needed */
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.3s;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        #yes-btn {
+            background-color: #ff4757;
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 71, 87, 0.4);
+        }
+
+        #yes-btn:hover {
+            background-color: #ff6b81;
+            transform: scale(1.1);
+        }
+
+        #no-btn {
+            background-color: #f1f2f6;
+            color: #2f3542;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Success Message Styles */
+        #success-message {
+            display: none;
+            animation: fadeIn 1s ease;
+        }
+
+        #success-message h2 {
+            font-family: 'Dancing Script', cursive;
+            color: #ff4757;
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+
+        #success-message p {
+            font-size: 1.5rem;
+            color: #2f3542;
+        }
+
+        /* Heart Animation */
+        .heart {
+            position: fixed;
+            top: -1vh;
+            font-size: 1.5rem;
+            transform: translateY(0);
+            animation: fall 3s linear forwards;
+            z-index: 5;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(105vh);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Mobile specific adjustments */
+        @media (max-width: 600px) {
+            h1 { font-size: 2.5rem; }
+            button { padding: 12px 25px; font-size: 1rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container" id="main-container">
+        <h1>Will You Marry Me? ❤️</h1>
+        <p>You make my world brighter every day ✨</p>
+        <div class="btn-container">
+            <button id="yes-btn">Yes 💍</button>
+            <button id="no-btn">No 🙈</button>
+        </div>
+    </div>
+
+    <div class="container" id="success-message">
+        <h2>Yay! ❤️</h2>
+        <p>You made me the happiest person alive! 🥰</p>
+        <p>I love you forever! 💍✨</p>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('no-btn');
+        const yesBtn = document.getElementById('yes-btn');
+        const mainContainer = document.getElementById('main-container');
+        const successMessage = document.getElementById('success-message');
+
+        // Function to move the 'No' button
+        function moveButton() {
+            // Get window dimensions
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            // Get button dimensions
+            const btnWidth = noBtn.offsetWidth;
+            const btnHeight = noBtn.offsetHeight;
+
+            // Calculate random position
+            // Ensure it doesn't go off screen (padding of 20px)
+            const randomX = Math.random() * (windowWidth - btnWidth - 40) + 20;
+            const randomY = Math.random() * (windowHeight - btnHeight - 40) + 20;
+
+            // Apply new position
+            // We use fixed positioning to move it anywhere on screen easily
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+        }
+
+        // Add event listeners for desktop (hover) and touch devices (touch)
+        noBtn.addEventListener('mouseover', moveButton);
+        noBtn.addEventListener('click', moveButton); // Helper for mobile if tap is fast
+        noBtn.addEventListener('touchstart', (e) => {
+            // Prevent default to stop scrolling or zooming while trying to click
+            e.preventDefault(); 
+            moveButton();
+        });
+
+        // Yes Button Interaction
+        yesBtn.addEventListener('click', () => {
+            // Hide the question
+            mainContainer.style.display = 'none';
+            // If the No button was moved to fixed, hide it too just in case
+            noBtn.style.display = 'none'; 
+            
+            // Show success message
+            successMessage.style.display = 'block';
+
+            // Start heart rain
+            createHearts();
+        });
+
+        function createHearts() {
+            const heartInterval = setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '❤️'; // You can also use other emojis like 💍 or ✨
+                
+                // Randomize position and animation duration
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = Math.random() * 2 + 3 + 's'; // 3-5 seconds
+                
+                document.body.appendChild(heart);
+
+                // Remove heart after animation
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }, 100); // New heart every 100ms
+        }
+    </script>
+
+</body>
+</html>
